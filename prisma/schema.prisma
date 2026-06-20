@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Gye {
+  id              Int       @id @default(autoincrement())
+  title           String
+  round_count     Int
+  total_amount    Int
+  start_date      DateTime
+  end_date        DateTime
+  unit_amount     Int
+  interest_amount Int       @default(100000)
+  created_at      DateTime  @default(now())
+
+  members         Member[]
+  payment_records PaymentRecord[]
+}
+
+model Member {
+  id          Int     @id @default(autoincrement())
+  gye_id      Int
+  name        String
+  share_count Int
+  is_owner    Boolean @default(false)
+
+  gye             Gye             @relation(fields: [gye_id], references: [id], onDelete: Cascade)
+  receipt_records ReceiptRecord[]
+  payment_records PaymentRecord[]
+}
+
+model ReceiptRecord {
+  id                   Int      @id @default(autoincrement())
+  member_id            Int
+  received_date        DateTime
+  is_owner_first_share Boolean  @default(false)
+  memo                 String?
+  created_at           DateTime @default(now())
+
+  member Member @relation(fields: [member_id], references: [id], onDelete: Cascade)
+}
+
+model PaymentRecord {
+  id                   Int     @id @default(autoincrement())
+  gye_id               Int
+  round_no             Int
+  member_id            Int
+  due_principal        Int
+  due_interest         Int
+  is_paid              Boolean @default(false)
+  actual_amount        Int?
+  receive_principal    Int     @default(0)
+  receive_interest     Int     @default(0)
+  is_received          Boolean @default(false)
+  actual_receive_amount Int?
+  memo                 String?
+
+  gye    Gye    @relation(fields: [gye_id], references: [id], onDelete: Cascade)
+  member Member @relation(fields: [member_id], references: [id], onDelete: Cascade)
+
+  @@unique([gye_id, round_no, member_id])
+}
