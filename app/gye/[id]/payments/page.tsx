@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { dateToRoundNo, roundNoToDate } from "@/lib/calculations";
 
 interface Member {
@@ -51,6 +52,7 @@ function roundLabel(n: number, startDate: string): string {
 
 export default function PaymentsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const pathname = usePathname();
   const [roundData, setRoundData] = useState<RoundData | null>(null);
   const [roundNo, setRoundNo] = useState<number | null>(null);
   const [gyeInfo, setGyeInfo] = useState<{ round_count: number; start_date: string } | null>(null);
@@ -137,10 +139,9 @@ export default function PaymentsPage({ params }: { params: Promise<{ id: string 
   const fmt = (v: number) => `${(v / 10000).toLocaleString()}만원`;
 
   const defaultReceiptDate = () => {
-    if (!gye) return "";
-    const today = new Date();
-    const start = new Date(gye.start_date);
-    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(start.getDate()).padStart(2, "0")}`;
+    if (!gye || roundNo === null) return "";
+    const d = roundNoToDate(roundNo, new Date(gye.start_date));
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   };
 
   const openReceiptModal = (member: Member) => {
@@ -203,11 +204,14 @@ export default function PaymentsPage({ params }: { params: Promise<{ id: string 
             { href: `/gye/${id}/receipts`, label: "수령 관리" },
             { href: `/gye/${id}/payments`, label: "입금 내역" },
             { href: `/gye/${id}/memos`, label: "메모" },
-          ].map((item) => (
-            <Link key={item.href} href={item.href} className="flex-1 py-3 text-center text-sm font-medium text-gray-500 active:bg-gray-50">
-              {item.label}
-            </Link>
-          ))}
+          ].map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link key={item.href} href={item.href} className={`flex-1 py-3 text-center text-sm font-medium transition-colors ${active ? "bg-black text-white font-bold" : "text-gray-400"}`}>
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
       </nav>
 

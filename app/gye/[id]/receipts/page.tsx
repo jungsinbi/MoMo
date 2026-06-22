@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState, useCallback, useRef, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, usePathname } from "next/navigation";
 import { formatDate } from "@/lib/dateUtils";
 
 interface ReceiptRecord {
@@ -41,6 +41,7 @@ export default function ReceiptsPage({ params }: { params: Promise<{ id: string 
 function ReceiptsContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const focusMemberId = searchParams.get("member") ? Number(searchParams.get("member")) : null;
 
   const [gye, setGye] = useState<Gye | null>(null);
@@ -176,11 +177,14 @@ function ReceiptsContent({ params }: { params: Promise<{ id: string }> }) {
             { href: `/gye/${id}/receipts`, label: "수령 관리" },
             { href: `/gye/${id}/payments`, label: "입금 내역" },
             { href: `/gye/${id}/memos`, label: "메모" },
-          ].map((item) => (
-            <Link key={item.href} href={item.href} className="flex-1 py-3 text-center text-sm font-medium text-gray-500 active:bg-gray-50">
-              {item.label}
-            </Link>
-          ))}
+          ].map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link key={item.href} href={item.href} className={`flex-1 py-3 text-center text-sm font-medium transition-colors ${active ? "bg-black text-white font-bold" : "text-gray-400"}`}>
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
       </nav>
 

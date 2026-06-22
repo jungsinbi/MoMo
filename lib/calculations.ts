@@ -72,8 +72,7 @@ export function calcInterest(
     if (r.is_owner_first_share) continue; // 계주 1회차 몫 영구면제
     const receiptRound = dateToRoundNo(r.received_date, gyeStartDate);
     if (receiptRound < roundNo) {
-      // 수령 다음 회차부터 이자 시작; 경과 회차만큼 누적 증가
-      total += interestAmount * (roundNo - receiptRound);
+      total += interestAmount;
     }
   }
   return total;
